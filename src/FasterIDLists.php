@@ -3,6 +3,7 @@
 namespace Sunnysideup\FasterIdLists;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DB;
+use SilverStripe\Core\Convert;
 
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
@@ -173,7 +174,7 @@ class FasterIDLists
                             $operator = 'NOT';
                         }
                     }
-                    $finalArray[] = '"'.$this->getTableName().'"."'.$this->field.'" '.$operator.'  IN(\''.implode('\',\'', $myIDList).'\')';
+                    $finalArray[] = '"'.$this->getTableName().'"."'.$this->field.'" '.$operator.'  IN(\''.implode('\',\'', array_map([Convert::class, 'raw2sql'], $myIDList)).'\')';
                 }
             }
         }
