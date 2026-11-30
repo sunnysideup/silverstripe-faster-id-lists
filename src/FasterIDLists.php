@@ -2,13 +2,12 @@
 
 namespace Sunnysideup\FasterIdLists;
 use SilverStripe\ORM\DataList;
+use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DB;
 use SilverStripe\Core\Convert;
 
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
-use SilverStripe\Core\Extensible;
-use SilverStripe\Core\Injector\Injectable;
 
 /**
  * turns a query statement of select from MyTable where ID IN (1,,2,3.......999999)
@@ -54,29 +53,15 @@ class FasterIDLists
 
     /**
      *
-     * @var string
-     */
-    protected $field = 'ID';
-
-    /**
-     *
-     * @var bool
-     */
-    protected $isNumber = true;
-
-    /**
-     *
      * @param string  $className class name of Data Object being queried
      * @param array   $idList array of ids (or other field) to be selected from class name
      * @param string  $field usually the ID field, but could be another field
      * @param boolean $isNumber is the field a number type (so that we can do ranges OR something else)
      */
-    public function __construct(string $className, array $idList, $field = 'ID', $isNumber = true)
+    public function __construct(string $className, array $idList, protected $field = 'ID', protected $isNumber = true)
     {
         $this->className = $className;
         $this->idList = $idList;
-        $this->field = $field;
-        $this->isNumber = $isNumber;
     }
 
     public function setIdList(array $idList) : FasterIDLists
@@ -112,11 +97,10 @@ class FasterIDLists
         $className = $this->className;
         if(count($this->idList) <= $this->Config()->acceptable_max_number_of_select_statements) {
             return $className::get()->filter([$this->field => $this->idList]);
-        } else {
-            $whereStatement = $this->shortenIdList();
-            if($whereStatement) {
-                return $className::get()->where($whereStatement);
-            }
+        }
+        $whereStatement = $this->shortenIdList();
+        if($whereStatement) {
+            return $className::get()->where($whereStatement);
         }
 
         //default option ...
@@ -174,8 +158,8 @@ class FasterIDLists
                             $operator = 'NOT';
                         }
                     }
-                    $finalArray[] = '"'.$this->getTableName().'"."'.$this->field.'" '.$operator.'  IN(\''.implode('\',\'', array_map([Convert::class, 'raw2sql'], $myIDList)).'\')';
                 }
+                $finalArray[] = '"'.$this->getTableName().'"."'.$this->field.'" '.$operator."  IN('".implode("','", array_map(Convert::raw2sql(...), $myIDList))."')";
             }
         }
         if(count($finalArray) === 0) {
@@ -206,22 +190,18 @@ class FasterIDLists
      */
     protected function getTableName() : string
     {
-        if(! isset(self::$table_name_cache[$this->className])) {
-            self::$table_name_cache[$this->className] = Config::inst()->get($this->className, 'table_name');
-        }
+        self::$table_name_cache[$this->className] ??= DataObject::getSchema()->tableName($this->className);
         return self::$table_name_cache[$this->className];
     }
 
     protected function getTableCount() : int
     {
         $tableName = $this->getTableName();
-        if(! isset(self::$table_count_cache[$tableName])) {
-            self::$table_count_cache[$tableName] = DB::query('
+        self::$table_count_cache[$tableName] ??= DB::query('
                 SELECT COUNT(*)
                 FROM "'.$this->getTableName().'"
                 WHERE "'.$this->getTableName().'"."ID" IS NOT NULL'
-            )->value();
-        }
+        )->value();
 
         return self::$table_count_cache[$tableName];
     }
@@ -254,9 +234,7 @@ class FasterIDLists
                 $currentRangeKey++;
 
             }
-            if(! isset($ranges[$currentRangeKey])) {
-                $ranges[$currentRangeKey] = [];
-            }
+            $ranges[$currentRangeKey] ??= [];
             $ranges[$currentRangeKey][$id] = $id;
             $lastOne = $id;
         }
