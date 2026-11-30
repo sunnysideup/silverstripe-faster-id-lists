@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\FasterIdLists;
 use SilverStripe\ORM\DataList;
+use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DB;
 use SilverStripe\Core\Convert;
 
@@ -157,8 +158,8 @@ class FasterIDLists
                             $operator = 'NOT';
                         }
                     }
-                    $finalArray[] = '"'.$this->getTableName().'"."'.$this->field.'" '.$operator."  IN('".implode("','", array_map(Convert::raw2sql(...), $myIDList))."')";
                 }
+                $finalArray[] = '"'.$this->getTableName().'"."'.$this->field.'" '.$operator."  IN('".implode("','", array_map(Convert::raw2sql(...), $myIDList))."')";
             }
         }
         if(count($finalArray) === 0) {
@@ -189,7 +190,7 @@ class FasterIDLists
      */
     protected function getTableName() : string
     {
-        self::$table_name_cache[$this->className] ??= Config::inst()->get($this->className, 'table_name');
+        self::$table_name_cache[$this->className] ??= DataObject::getSchema()->tableName($this->className);
         return self::$table_name_cache[$this->className];
     }
 
