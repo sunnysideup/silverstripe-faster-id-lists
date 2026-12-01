@@ -5,8 +5,6 @@ use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DB;
 use SilverStripe\Core\Convert;
-
-use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
 
 /**
