@@ -8,13 +8,36 @@
 [![Monthly Downloads](https://poser.pugx.org/sunnysideup/faster-id-lists/d/monthly)](https://packagist.org/packages/sunnysideup/faster-id-lists)
 
 
-## Documentation
+## TL;DR
 
+### Usage
 
+```php
+use SilverStripe\Core\Injector\Injector;
+use Sunnysideup\FasterIdLists\FasterIDLists;
 
- * [Developer Docs](docs/en/INDEX.md)
- * [User Guide](docs/en/userguide.md)
- * [API Docs](http://docs.ssmods.com/sunnysideup/search_simple_smart/classes/Sunnysideup_SearchSimpleSmart_Api_FasterIDLists.xhtml)
+$idList = [1,2,3,4,5,6,11,12,13,17];
+$myDataList = Injector::inst()->create(
+    FasterIDLists::class,
+    MyClass:class
+    $idLists
+)->filteredDatalist();
+```
+//or
+
+```php
+use SilverStripe\Core\Injector\Injector;
+use Sunnysideup\FasterIdLists\FasterIDLists;
+
+$idList = [1,2,3,4,5,6,11,12,13,17];
+$whereStatement = Injector::inst()->create(
+    FasterIDLists::class,
+    MyClass:class
+    $idLists
+)->shortenIdList();
+
+$myDataList = MyClass::get()->where($whereStatement);
+```
 
 
 ## Requirements
